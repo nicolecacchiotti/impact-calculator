@@ -251,7 +251,7 @@ const ProgressiveCalculator: React.FC = () => {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
                   transition={{ duration: 0.3 }}
-                  className={`w-full ${calculatorState.currentStep === 4 ? 'max-w-6xl' : calculatorState.currentStep === 1 ? 'max-w-7xl' : calculatorState.currentStep === 2 ? 'max-w-[900px]' : 'max-w-2xl'}`}
+                  className={`w-full ${calculatorState.currentStep === 4 ? 'max-w-6xl' : calculatorState.currentStep === 1 ? 'max-w-2xl' : calculatorState.currentStep === 2 ? 'max-w-[900px]' : 'max-w-2xl'}`}
                 >
                   {renderCurrentStep()}
                 </motion.div>

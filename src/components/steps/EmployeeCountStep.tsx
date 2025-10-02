@@ -1,6 +1,5 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Users } from 'lucide-react'
 import { EmployerCalculatorState } from '../../types/calculator'
 
 interface EmployeeCountStepProps {
@@ -9,113 +8,139 @@ interface EmployeeCountStepProps {
 }
 
 const EmployeeCountStep: React.FC<EmployeeCountStepProps> = ({ state, onChange }) => {
-  const companySizes = [
-    { 
-      id: 'small',
-      title: 'Small', 
-      subtitle: '50–99 employees', 
-      value: 75, 
-      treeImage: '/Assets/Trees/Small.png'
-    },
-    { 
-      id: 'medium',
-      title: 'Medium', 
-      subtitle: '100–499 employees', 
-      value: 300, 
-      treeImage: '/Assets/Trees/Medium.png'
-    },
-    { 
-      id: 'large',
-      title: 'Large', 
-      subtitle: '500–4,999 employees', 
-      value: 2500, 
-      treeImage: '/Assets/Trees/Large.png'
-    },
-    { 
-      id: 'enterprise',
-      title: 'Enterprise', 
-      subtitle: '5,000+ employees', 
-      value: 7500, 
-      treeImage: '/Assets/Trees/Enterprise.png'
+  // Function to determine company size category and details
+  const getCompanySizeInfo = (employeeCount: number) => {
+    if (employeeCount < 50) {
+      return {
+        category: 'Startup',
+        subtitle: '1-49 employees',
+        treeImage: '/Assets/Trees/Small.png',
+        description: 'Early stage startup'
+      }
+    } else if (employeeCount < 250) {
+      return {
+        category: 'Small',
+        subtitle: '50-249 employees',
+        treeImage: '/Assets/Trees/Small.png',
+        description: 'Small business'
+      }
+    } else if (employeeCount < 1000) {
+      return {
+        category: 'Medium',
+        subtitle: '250-999 employees',
+        treeImage: '/Assets/Trees/Medium.png',
+        description: 'Mid-size company'
+      }
+    } else if (employeeCount < 5000) {
+      return {
+        category: 'Large',
+        subtitle: '1,000-4,999 employees',
+        treeImage: '/Assets/Trees/Large.png',
+        description: 'Large corporation'
+      }
+    } else {
+      return {
+        category: 'Enterprise',
+        subtitle: '5,000+ employees',
+        treeImage: '/Assets/Trees/Enterprise.png',
+        description: 'Major enterprise'
+      }
     }
-  ]
-
-  const handleSizeSelection = (selectedSize: typeof companySizes[0]) => {
-    onChange('totalEmployees', selectedSize.value)
-    // Store company size info for later use
-    localStorage.setItem('companySize', selectedSize.title)
-    localStorage.setItem('companyName', `${selectedSize.title} Company`)
   }
 
+  const handleEmployeeCountChange = (newValue: number) => {
+    const clampedValue = Math.min(Math.max(newValue, 0), 5000)
+    onChange('totalEmployees', clampedValue)
+    
+    // Store company size info for later use
+    const sizeInfo = getCompanySizeInfo(clampedValue)
+    localStorage.setItem('companySize', sizeInfo.category)
+    localStorage.setItem('companyName', `${sizeInfo.category} Company`)
+  }
+
+  const currentSizeInfo = getCompanySizeInfo(state.totalEmployees)
+  const nationalAverage = 2500 // Example national average for comparison
+
   return (
-    <div className="space-y-8 max-w-7xl w-full">
+    <div className="space-y-8 max-w-md">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center"
+        className="text-left"
       >
         <h3 className="text-3xl font-bold text-white mb-4 leading-tight">
           Tell us about your organization
         </h3>
-        <p className="text-gray-200 text-lg leading-relaxed max-w-2xl mx-auto">
-          Select your company size to get accurate healthcare cost projections tailored to your workforce.
+        <p className="text-gray-200 text-lg leading-relaxed">
+          How many employees work at your company?
         </p>
       </motion.div>
 
-      {/* Company Size Cards */}
+      {/* Employee Count Slider */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="flex flex-col sm:flex-row gap-6 w-full justify-center items-center"
+        className="w-full"
       >
-        {companySizes.map((size, index) => {
-          const isSelected = state.totalEmployees === size.value
+        <div className="space-y-4">
+          {/* Label and Value Above Slider */}
+          <div className="flex justify-between items-baseline">
+            <span className="text-sm font-medium text-gray-200">
+              Company Size
+            </span>
+            <span className="text-lg text-white">
+              <span className="font-bold">{state.totalEmployees.toLocaleString()}</span> employees
+            </span>
+          </div>
           
-          return (
-            <motion.div
-              key={size.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * index }}
-              className={`relative cursor-pointer rounded-xl border-2 transition-all duration-200 w-[400px] ${
-                isSelected 
-                  ? 'border-blue-400 bg-blue-500/20 backdrop-blur-sm' 
-                  : 'border-white/20 bg-white/10 backdrop-blur-sm hover:border-white/40 hover:bg-white/15'
-              }`}
-              onClick={() => handleSizeSelection(size)}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <div className="px-12 py-6 flex items-center justify-center h-full">
-                <div className="text-center">
-                  <div className={`inline-flex p-3 rounded-xl mb-4 ${
-                    isSelected ? 'bg-blue-500/30' : 'bg-white/10'
-                  }`}>
-                    <img 
-                      src={size.treeImage} 
-                      alt={`${size.title} tree`}
-                      className="w-12 h-12 object-contain"
-                    />
-                  </div>
-                  <h4 className="text-lg font-bold text-white mb-2">{size.title}</h4>
-                  <p className="text-gray-300 text-xs whitespace-nowrap">{size.subtitle}</p>
-                </div>
-                
-                {/* Selection indicator */}
-                {isSelected && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute top-4 right-4 w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center"
-                  >
-                    <Users className="w-3 h-3 text-white" />
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
-          )
-        })}
+          {/* Slider */}
+          <div className="relative">
+            <input
+              type="range"
+              min={0}
+              max={5000}
+              step={25}
+              value={state.totalEmployees}
+              onChange={(e) => handleEmployeeCountChange(Number(e.target.value))}
+              className="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer slider"
+              style={{
+                background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(state.totalEmployees / 5000) * 100}%, #e5e7eb ${(state.totalEmployees / 5000) * 100}%, #e5e7eb 100%)`
+              }}
+              title=""
+            />
+          </div>
+          
+          {/* Min/Max Values Below Slider */}
+          <div className="flex justify-between text-sm text-white mt-4">
+            <span>0</span>
+            <span>5,000+</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Company Size Category Display */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(59, 130, 246, 0.2)' }}>
+            <img 
+              src={currentSizeInfo.treeImage} 
+              alt={`${currentSizeInfo.category} company`}
+              className="w-6 h-6 object-contain"
+            />
+          </div>
+          <div className="flex-1">
+            <h4 className="text-lg font-bold text-white mb-1">
+              {currentSizeInfo.category}
+            </h4>
+            <p className="text-sm text-gray-300">{currentSizeInfo.subtitle}</p>
+          </div>
+        </div>
       </motion.div>
     </div>
   )
